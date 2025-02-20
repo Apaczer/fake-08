@@ -50,6 +50,17 @@ extern "C" {
 
 struct retro_core_option_definition option_defs_us[] = {
    {
+      "audio_play",
+      "Audio playback",
+      "Enable or disable Audio playback for performance sake",
+      {
+         { "enabled", NULL },
+         { "disabled", NULL },
+         { NULL, NULL },
+      },
+      "enabled"
+   },
+   {
       "fake08_video_scale",
       "Video Scale",
       "Set internal video scale factor.",

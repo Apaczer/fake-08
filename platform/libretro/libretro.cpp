@@ -35,6 +35,7 @@ static retro_log_printf_t log_cb;
 const size_t audioBufferSize = SAMPLESPERFRAME * NUM_BUFFERS;
 
 int16_t audioBuffer[audioBufferSize];
+int16_t audioBufferNULL[audioBufferSize];
 
 const int PicoScreenWidth = 128;
 const int PicoScreenHeight = 128;
@@ -44,6 +45,8 @@ static int crop_h_left = 0;
 static int crop_h_right = 0;
 static int crop_v_top = 0;
 static int crop_v_bottom = 0;
+
+static bool option_audio_fill_buffer = true;
 
 const size_t screenBufferSize = PicoScreenWidth*PicoScreenHeight;
 uint16_t screenBuffer[screenBufferSize];
@@ -71,6 +74,15 @@ static void check_variables(bool startup)
 {
     struct retro_variable var = {0};
     int video_updated = 0;
+
+    var.key = "audio_play";
+    if (enviro_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+       if (!strcmp(var.value, "enabled"))
+          option_audio_fill_buffer = true;
+       else if (!strcmp(var.value, "disabled"))
+          option_audio_fill_buffer = false;
+    }
 
     var.key = "fake08_video_scale";
     if (enviro_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
@@ -404,8 +416,12 @@ EXPORT void retro_run()
         kDown = currKDown;
 
         if (frame % 2 == 0) {
-            _audio->FillAudioBuffer(&audioBuffer, 0, SAMPLESPERFRAME);
-            audio_batch_cb(audioBuffer, SAMPLESPERFRAME);
+            if (option_audio_fill_buffer) {
+                _audio->FillAudioBuffer(&audioBuffer, 0, SAMPLESPERFRAME);
+                audio_batch_cb(audioBuffer, SAMPLESPERFRAME);
+            } else {
+                audio_batch_cb(audioBufferNULL, SAMPLESPERFRAME);
+            }
         }
 
     }
