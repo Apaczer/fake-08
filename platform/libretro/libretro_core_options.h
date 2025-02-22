@@ -58,7 +58,11 @@ struct retro_core_option_definition option_defs_us[] = {
          { "disabled", NULL },
          { NULL, NULL },
       },
+#if !defined(__UCLIBC__)
       "enabled"
+#else
+      "disabled"
+#endif
    },
    {
       "fake08_video_scale",
