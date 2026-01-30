@@ -71,6 +71,12 @@ endif
 ifeq ($(platform), unix)
 	EXT ?= so
    TARGET := $(TARGET_NAME)_libretro.$(EXT)
+   CC = arm-linux-gcc
+   CXX = arm-linux-g++
+   AR = arm-linux-ar
+   STRIP = arm-linux-strip
+   CFLAGS += -D_NEED_FULL_PATH_
+   CXXFLAGS += -Ofast -fdata-sections -ffunction-sections -fsingle-precision-constant -march=armv5te -mtune=arm926ej-s -D_NEED_FULL_PATH_
    fpic := -fPIC
    SHARED := -shared -Wl,--version-script=link.T -Wl,--no-undefined
 else ifeq ($(platform), linux-portable)
